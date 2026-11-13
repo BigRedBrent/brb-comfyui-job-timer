@@ -7,23 +7,51 @@ const TOOLTIP_ID = "job-timer-tooltip";
 // Show the times in gray (like ComfyUI's own job pop-up). Set to false for the normal text color.
 const GRAY_TIMES = true;
 
-// ComfyUI's own theme classes, copied from its Job Details pop-up, so this matches it and follows the theme.
-const CLASS_PANEL = "w-[300px] min-w-[260px] rounded-lg border border-interface-stroke bg-interface-panel-surface shadow-md";
-const CLASS_HEADER = "flex items-center border-b border-interface-stroke p-4";
-const CLASS_HEADER_TEXT = "text-sm/normal font-normal text-text-primary";
+// Layout classes copied from ComfyUI's Job Details pop-up, so this matches it. The colors come from the
+// "job-timer-..." classes below instead, which use ComfyUI's theme colors directly, because ComfyUI renames
+// its color classes from time to time and the old ones then stop working.
+const CLASS_PANEL = "job-timer-panel w-[300px] min-w-[260px] rounded-lg border shadow-md";
+const CLASS_HEADER = "job-timer-header flex items-center border-b p-4";
+const CLASS_HEADER_TEXT = "job-timer-text text-sm/normal font-normal";
 const CLASS_BODY = "flex flex-col gap-6 p-4";
 const CLASS_GRID = "grid grid-cols-2 items-center gap-2";
-const CLASS_LABEL = "flex items-center text-xs/normal font-normal text-text-primary";
-const CLASS_VALUE_GRAY = "flex min-w-0 items-center text-xs/normal font-normal text-text-secondary";
-const CLASS_VALUE_PLAIN = "flex min-w-0 items-center text-xs/normal font-normal text-text-primary";
+const CLASS_LABEL = "job-timer-text flex items-center text-xs/normal font-normal";
+const CLASS_VALUE_GRAY = "job-timer-gray flex min-w-0 items-center text-xs/normal font-normal";
+const CLASS_VALUE_PLAIN = "job-timer-text flex min-w-0 items-center text-xs/normal font-normal";
 const CLASS_VALUE_TEXT = "block min-w-0 truncate";
 const CLASS_COPY_BUTTON =
-    "relative inline-flex items-center justify-center gap-2 cursor-pointer touch-manipulation whitespace-nowrap " +
-    "appearance-none border-none rounded-md text-sm font-medium font-inter transition-colors " +
+    "job-timer-copy relative inline-flex items-center justify-center gap-2 cursor-pointer touch-manipulation " +
+    "whitespace-nowrap appearance-none border-none rounded-md text-sm font-medium font-inter transition-colors " +
     "focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none " +
-    "disabled:opacity-50 bg-transparent text-muted-foreground hover:bg-secondary-background-hover size-8";
+    "disabled:opacity-50 bg-transparent size-8";
 const CLASS_COPY_ICON = "icon-[lucide--copy] size-4";
-const CLASS_TIMER_GRAY = "text-text-secondary";
+const CLASS_TIMER_GRAY = "job-timer-gray";
+
+// ComfyUI's theme colors, each with older names and a plain color to fall back on.
+const STYLE_ID = "job-timer-style";
+const PANEL_COLOR = "var(--interface-panel-surface, var(--background, var(--comfy-menu-bg, #202020)))";
+const STROKE_COLOR = "var(--interface-stroke, var(--border, var(--border-color, #4e4e4e)))";
+const TEXT_COLOR = "var(--foreground, var(--fg-color, #dddddd))";
+const GRAY_COLOR = "var(--muted-foreground, var(--descrip-text, #999999))";
+const HOVER_COLOR = "var(--secondary-background-hover, var(--accent, rgba(128, 128, 128, 0.2)))";
+const STYLE_TEXT = `
+#${TOOLTIP_ID}.job-timer-panel { background-color: ${PANEL_COLOR}; border-color: ${STROKE_COLOR}; }
+#${TOOLTIP_ID} .job-timer-header { border-color: ${STROKE_COLOR}; }
+#${TOOLTIP_ID} .job-timer-text { color: ${TEXT_COLOR}; }
+.job-timer-gray { color: ${GRAY_COLOR}; }
+#${TOOLTIP_ID} .job-timer-copy { color: ${GRAY_COLOR}; }
+#${TOOLTIP_ID} .job-timer-copy:hover { background-color: ${HOVER_COLOR}; }
+`;
+
+function addStyle() {
+    if (document.getElementById(STYLE_ID)) {
+        return;
+    }
+    const style = document.createElement("style");
+    style.id = STYLE_ID;
+    style.textContent = STYLE_TEXT;
+    document.head.appendChild(style);
+}
 
 // How often to refresh job information from ComfyUI, and how often to update the display.
 const POLL_INTERVAL_MS = 2000;
@@ -476,6 +504,7 @@ function createTimer() {
     timer.style.background = "rgba(0, 0, 0, 0.28)";
     timer.style.boxShadow = "inset 0 1px 2px rgba(0, 0, 0, 0.5), inset 0 0 0 1px rgba(0, 0, 0, 0.15)";
     if (GRAY_TIMES) {
+        addStyle();
         timer.className = CLASS_TIMER_GRAY;
     }
     timer.addEventListener("mouseenter", showTooltip);
@@ -642,6 +671,7 @@ function getTooltip() {
         return tooltip;
     }
     tooltip = document.createElement("div");
+    addStyle();
     tooltip.id = TOOLTIP_ID;
     tooltip.className = CLASS_PANEL;
     Object.assign(tooltip.style, {
